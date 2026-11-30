@@ -3,7 +3,7 @@ import { resolveImplementation } from './adapter';
 import type { AssetStore, StoredAsset } from './assets';
 import { createAssetStore } from './assets';
 import type { CallMeta } from './calls';
-import { CallLog } from './calls';
+import { CallLog, anySignal } from './calls';
 import { CAST, castActors, castDoc, joinOp } from './cast';
 import type { Contract } from './contract';
 import { createSkillContext } from './contexts';
@@ -316,8 +316,9 @@ export class SessionRuntime {
   /** Runs one model call for a skill: picks the model, traces the call, records its cost. */
   async #complete(actor: Actor, skill: Skill, request: ModelRequest): Promise<CompletionResult> {
     const selection = resolveModelSelection(request.modality, this.#models(actor, skill));
+    const keepOnStop = this.#stopSignal();
     return this.#call(
-      { actorId: actor.id, skillId: skill.id },
+      { actorId: actor.id, skillId: skill.id, ...(keepOnStop ? { keepOnStop } : {}) },
       { ...request, ...selection, messages: await this.#instructed(actor, skill, request) },
     );
   }
@@ -357,14 +358,16 @@ export class SessionRuntime {
     request: CompletionRequest,
     run = (r: CompletionRequest) => this.#run(r),
   ): Promise<CompletionResult> {
-    const signals = [request.signal, this.#turn?.signal, this.flows.signal].filter(
-      (s): s is AbortSignal => s !== undefined,
-    );
-    const signal = signals.length > 0 ? AbortSignal.any(signals) : undefined;
+    const signal = anySignal(request.signal, this.#stopSignal());
     const full = { ...request, ...(signal ? { signal } : {}) };
     const result = await this.calls.track(meta, full, run);
     this.#spent.push(result.stats);
     return result;
+  }
+
+  /** Fires when a person presses Stop: it ends the current turn and the running flow. */
+  #stopSignal(): AbortSignal | undefined {
+    return anySignal(this.#turn?.signal, this.flows.signal);
   }
 
   /** Hands a call to the provider its model reference names, with the provider's own model id. */

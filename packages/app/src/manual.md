@@ -107,6 +107,7 @@ A variable has to be set on an earlier line before a prompt uses it (kept `_` va
 - **Retry** lets an actor answer again. The old answer is kept: a retried message shows a picker like "‹ 2/3 ›". Going back to an earlier version brings back everything that followed it; anything new continues from the version you picked.
 - **Edit** changes a message in place; everything after it stays. Click outside to save, or press Escape to drop the change.
 - **Delete** takes one message out; everything after it stays.
+- **Stop** ends an answer that is still coming in. Whatever the model wrote so far stays as a normal message, so you can keep it, edit it, retry it or delete it. An answer that hadn't started yet leaves nothing behind.
 
 ## Spaces
 

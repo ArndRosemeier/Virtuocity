@@ -18,6 +18,19 @@ const stuck: ModelProvider = {
     }),
 };
 
+/** A provider that streams a few words, then never sends its finish signal. */
+const hanging: ModelProvider = {
+  id: 'hanging',
+  name: 'Fake',
+  ready: () => true,
+  complete: ({ signal, onText }) =>
+    new Promise((_resolve, reject) => {
+      onText?.('Once upon ');
+      onText?.('a time.');
+      signal?.addEventListener('abort', () => reject(new Error('aborted')));
+    }),
+};
+
 const talker: Skill = {
   id: 'talker',
   name: 'Talker',
@@ -35,13 +48,14 @@ const bard: Actor = {
   skillIds: ['talker'],
 };
 
-function setup() {
+function setup(model = 'stuck') {
   const host = loadModules(new ModuleHost(), [coreModule]);
   host.skills.register(talker);
   host.providers.register(stuck);
+  host.providers.register(hanging);
   return new SessionRuntime({
     host,
-    modelDefaults: () => ({ text: 'stuck:model' }),
+    modelDefaults: () => ({ text: `${model}:model` }),
   });
 }
 
@@ -57,5 +71,28 @@ describe('stopping a turn', () => {
     expect(session.speaking).toBeUndefined();
     expect(session.transcript()).toHaveLength(0);
     expect(session.calls.list()[0]?.status).toBe('cancelled');
+  });
+
+  it('keeps what streamed before Stop as a normal post', async () => {
+    const session = setup('hanging');
+    await session.join(bard);
+    const turn = session.runTurn('bard');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await session.stop();
+    await turn;
+    const posted = session.transcript();
+    expect(posted).toHaveLength(1);
+    expect(posted[0]?.actorId).toBe('bard');
+    expect(posted[0]?.text).toBe('Once upon a time.');
+    expect(session.calls.list()[0]?.status).toBe('cancelled');
+  });
+
+  it('fails a stopped background call even when text streamed', async () => {
+    const session = setup('hanging');
+    const abort = new AbortController();
+    const call = session.assist({ modality: 'text', messages: [], signal: abort.signal }, 'test');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    abort.abort();
+    await expect(call).rejects.toThrow('aborted');
   });
 });

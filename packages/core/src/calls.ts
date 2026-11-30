@@ -39,6 +39,12 @@ export interface CallLogOptions {
 export interface CallMeta {
   readonly actorId: string;
   readonly skillId: string;
+  /**
+   * When this signal stops the call (a person pressed Stop), the text streamed
+   * so far is returned as the answer instead of failing, so it can be posted
+   * like any other. Nothing streamed still fails as cancelled.
+   */
+  readonly keepOnStop?: AbortSignal;
 }
 
 /** Traces of recent model calls. Kept in memory only; they can hold whole prompts. */
@@ -70,9 +76,10 @@ export class CallLog {
   ): Promise<CompletionResult> {
     const id = this.options.newId();
     const { onText } = request;
+    const { keepOnStop, ...who } = meta;
     this.#set({
       id,
-      ...meta,
+      ...who,
       request: traced(request),
       startedAt: this.options.now(),
       status: 'running',
@@ -96,6 +103,8 @@ export class CallLog {
     } catch (error) {
       const status = request.signal?.aborted ? 'cancelled' : 'failed';
       this.#finish(id, { status, error: String(error) });
+      const partial = keepOnStop?.aborted ? this.#traces.get(id)?.text : undefined;
+      if (partial?.trim()) return stoppedResult(request.model, partial);
       throw error;
     } finally {
       await this.#emit(callEnded.create({ callId: id, status: this.#status(id) }));
@@ -127,6 +136,17 @@ export class CallLog {
   #emit(event: Parameters<EventBus['emit']>[0]): Promise<void> {
     return this.options.bus.emit(event);
   }
+}
+
+/** One signal that fires when any of the given ones does; undefined when none is given. */
+export function anySignal(...signals: (AbortSignal | undefined)[]): AbortSignal | undefined {
+  const given = signals.filter((s): s is AbortSignal => s !== undefined);
+  return given.length > 0 ? AbortSignal.any(given) : undefined;
+}
+
+/** The answer of a call stopped part way: its text so far; the provider reported no usage. */
+function stoppedResult(model: string, text: string): CompletionResult {
+  return { text, stats: { model, promptTokens: 0, completionTokens: 0 } };
 }
 
 function withCalls(result: CompletionResult): Partial<CallTrace> {
