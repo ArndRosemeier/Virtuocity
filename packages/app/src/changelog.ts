@@ -10,6 +10,13 @@ export type { Release } from './changelog-earlier';
  */
 export const RELEASES: readonly Release[] = [
   {
+    build: 95,
+    date: '2026-11-30',
+    changes: [
+      'Stop keeps what the model wrote so far. Pressing Stop while an answer streams in used to throw the text away; now it stays as a normal message you can keep, edit, retry or delete. Handy when a model has clearly finished but never signals that it is done. Works for every speaking actor and every provider.',
+    ],
+  },
+  {
     build: 94,
     date: '2026-11-05',
     changes: [
@@ -266,22 +273,6 @@ export const RELEASES: readonly Release[] = [
       'Make your own session type in the actor editor: copy Roleplay and change its roles (what each must be able to do, picked from the installed contracts) and its panels. A roleplay with dice, without a director or with only players is just another session type.',
       'Actors without a personality (support actors) now have a short description, shown in lists such as New session.',
       'Ready-made actors from newer versions are offered in your Library once, without bringing back the ones you deleted.',
-    ],
-  },
-  {
-    build: 60,
-    date: '2026-10-13',
-    changes: [
-      'Behind the scenes: the "one name, one actor" rule is now guarded automatically. Every change to the app is checked for actor copies in sessions, so the rule cannot quietly break again.',
-    ],
-  },
-  {
-    build: 59,
-    date: '2026-10-13',
-    changes: [
-      'One name, one actor, now all the way down: sessions and templates no longer keep their own copies of actors, only which Library actors take part. Editing an actor changes it in every session at once, and retrying or going back to an earlier version never brings back older details. Sessions you already have are converted when you open them.',
-      'A session saved to a file still carries its actors, so it works in another browser. Loading it asks about an actor only when your Library has that name with different details.',
-      'New: a Manual in the header. It starts with the ideas that work differently from other apps, above all "one name, one actor".',
     ],
   },
   ...MIDDLE_RELEASES,
