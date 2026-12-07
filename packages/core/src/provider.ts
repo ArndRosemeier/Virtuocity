@@ -73,7 +73,10 @@ export interface CompletionResult {
 }
 
 /** A model call as skills make it: the runtime picks the model. */
-export type ModelRequest = Omit<CompletionRequest, 'model'>;
+export type ModelRequest = Omit<CompletionRequest, 'model'> & {
+  /** When true, session standing instructions (such as system prompts) are omitted. */
+  readonly withoutInstructions?: boolean;
+};
 export type Complete = (request: ModelRequest) => Promise<CompletionResult>;
 
 /** What a provider tells us about one of its models, for pickers and cost display. */

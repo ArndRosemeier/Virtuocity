@@ -17,6 +17,7 @@ describe('restoring the ready-made actors', () => {
     const { updated, added } = await restoreStarters(library, host);
     expect(updated).toEqual(['Narrator']);
     expect(added).toContain('Roleplay');
+    expect(added).toContain('Wildcard');
     const narrator = await library.actor('mine');
     expect(narrator?.personality.description).not.toBe('Edited by hand.');
     expect(narrator?.skillIds).toContain('conversation');

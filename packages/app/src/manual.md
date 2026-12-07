@@ -21,7 +21,7 @@ A roleplay is one session type: a narrator, maybe AI players, a director, a prem
 5. **Add actors later.** Use Add actor in the Cast panel. The session type's guide at the top of the Cast panel lists what it usually needs and ticks each role off as a matching actor joins. It is a checklist you can close with ×; untick "Show a checklist…" in New session to start sessions without it (the choice is remembered).
 6. **Play.** Write in the box at the bottom. Who answers depends on the session (see Turns below). The small field next to Act is your name (User until you change it): the AI actors see each line under its speaker's name, yours included, so pick one no actor has.
 
-On a fresh start your Library already holds some ready-made actors: the Open, Roleplay, Book room, Image workflow, Guided illustrations, Pathfinder 2e and D&D 5e session types and their usual cast (Narrator, Wren, Director, Ink, Chronicler, Premise, Quill, Marlow, Painter, Prompt refiner, Brush, Gallery, Analytics, Game Master, Kira, Dungeon Master, Bram). They are ordinary actors: edit them, copy them or delete them. When a new version improves them, Settings › Save & load › Update default actors sets them back to how the app ships them now (your changes to them are lost, deleted ones come back, other actors stay).
+On a fresh start your Library already holds some ready-made actors: the Open, Roleplay, Book room, Image workflow, Guided illustrations, Pathfinder 2e and D&D 5e session types and their usual cast (Narrator, Wren, Director, Ink, Chronicler, Premise, Quill, Marlow, Painter, Prompt refiner, Brush, Gallery, Analytics, Wildcard, Game Master, Kira, Dungeon Master, Bram). They are ordinary actors: edit them, copy them or delete them. When a new version improves them, Settings › Save & load › Update default actors sets them back to how the app ships them now (your changes to them are lost, deleted ones come back, other actors stay).
 
 ## The screen
 
@@ -51,6 +51,13 @@ This is the most important idea in Virtuocity.
 Open the Library and press New actor, or Copy on an existing one. Give it a name, tick its skills, and fill in what those skills ask for: a personality for actors that talk, settings for each skill (an illustrator's style, a premise's text), and models if it should not use the defaults. A new actor starts with no skills, so the editor only asks for what you pick. "Transform by AI" on long text fields turns a few words into a full description.
 
 A premise opens a session right before its first step: your first message, or the first time any actor acts. Until then the chat stays empty and the premise isn't part of the session yet, so you can still edit the premise actor (or swap it) and the session opens with what it says then. Once the session has begun, editing its text no longer changes it. With "Show the premise in the chat" off, you never see it, but the AI actors do: they get it marked as hidden from you, with the request to build on it and not give it away.
+
+A premise can also pick random variations each time a session opens, using double-brace placeholders whose arguments are double-quoted strings (supporting `\"`, `\\`, `\n`, and `\t`; write `\{{` for a literal `{{`):
+
+- `{{SELECT_ONE_FROM "rainy inn, snowy cabin, sunken lighthouse", ","}}` splits the list by the separator (ignoring empty entries) and picks one option uniformly at random, with no AI call.
+- `{{SELECT_ONE_FROM_REQUEST "Give me 5 rainy gothic settings", "|"}}` asks the Premise actor's text model (or the default text model) as a pure request—ignoring session standing instructions—to return options separated by the given separator, and picks one uniformly at random. If the model doesn't return at least two options separated by that separator, opening fails with an error rather than guessing.
+
+Broken placeholders are caught when you save the actor. To re-roll a premise after a session has opened, press **Retry** on the premise message (when shown), or press **Retry** on the first AI reply (when the premise is hidden)—each roll and what followed it stays reachable through the `‹ 1 / 2 ›` version arrows.
 
 Whether an actor is in the **cast** depends on the session type, not on the actor: each type lists its cast contracts. In a roleplay the actors who talk (speakers) are the cast; in an image workflow the illustrators are. Every other actor in a session is a **support** actor (an illustrator in a roleplay, a chronicler, the session type itself). It works beside the session and never takes a turn, though some can be asked to act. The Cast panel lists the cast, then the support actors; below them, the session type and the session view each have a field of their own, since every session has exactly one of each. The view can be swapped there; the type stays for good, and both open in the actor editor.
 
@@ -101,6 +108,14 @@ An **Automation** actor runs a small script of AI calls that you write in its se
 - Variables start empty on every run, except names starting with `_` (like `_notes`): they keep their value from the last run in this session, so a script can build something up over time.
 
 A variable has to be set on an earlier line before a prompt uses it (kept `_` variables excepted). The actor editor checks the script as you type, says which line is wrong and won't save until it is fixed. Like an illustrator, an automation runs when you click it under "or ask"; switch on "automatic" to have it run after other actors' turns. It uses the default text model unless you pick another one for it.
+
+## Wildcard
+
+A **Wildcard** actor (the Wildcard skill) breaks predictability by brainstorming several genuinely different directions for what comes next in a single turn, picking one at random, and posting only the chosen reply into the session. A ready-made **Wildcard** actor is offered in your Library on a fresh start (or via Settings › Save & load › Update default actors).
+
+- **Settings:** In the actor editor you can set **options** (2–20, default 5) for how many distinct directions it brainstorms, **length** (short, medium or long), **memory** (optional token budget; leave empty to read everything), and **automatic** (off by default).
+- **On-demand vs automatic:** With **automatic** off, a director never picks the Wildcard actor on its own—it acts only when you click it under "Let speak" (or "or ask" in session types that don't cast speakers). Switch **automatic** on if you want a director to pick it during regular turns.
+- **Sidebar option log:** Every roll is recorded in the Wildcard actor's space in the left sidebar, showing all numbered options with their angle labels and replies and highlighting the picked option (`Picked #X of N`). When there are two or more rolls, use the `‹ k / N ›` stepper in the space's header to browse earlier rolls, or the trash button to clear the log. Rewinding the session reverts logged rolls along with the messages.
 
 ## Retry, versions and editing
 

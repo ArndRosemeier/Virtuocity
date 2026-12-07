@@ -1,0 +1,15 @@
+{
+  "name": "@virtuocity/skill-wildcard",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@virtuocity/contract-space": "*",
+    "@virtuocity/contract-speaker": "*",
+    "@virtuocity/contract-wildcard": "*",
+    "@virtuocity/core": "*"
+  }
+}

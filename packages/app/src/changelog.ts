@@ -10,6 +10,22 @@ export type { Release } from './changelog-earlier';
  */
 export const RELEASES: readonly Release[] = [
   {
+    build: 97,
+    date: '2026-12-07',
+    changes: [
+      'Dynamic Premise placeholders: Premise text now supports {{SELECT_ONE_FROM "option 1, option 2", ","}} to pick randomly from your own options and {{SELECT_ONE_FROM_REQUEST "prompt", "|"}} to ask a model for options as a pure request (ignoring session standing instructions) and pick one at random. Premise now offers an optional text model override, validates placeholders on save, and shows a Stop-able working indicator while a request runs.',
+      'Retry re-rolls Premise placeholders: pressing Retry on a shown Premise message re-rolls it directly, and pressing Retry on the first AI reply when the Premise is hidden re-rolls the hidden Premise too—with ‹ 1 / 2 › version arrows switching cleanly between each roll and its matching reply.',
+    ],
+  },
+  {
+    build: 96,
+    date: '2026-12-07',
+    changes: [
+      'New: Wildcard. A new skill and ready-made "Wildcard" actor that brainstorms several genuinely distinct directions in one turn (5 by default, configurable from 2 to 20), picks one uniformly at random, and posts only the chosen reply. All generated options—with their angle labels and the picked option highlighted—stay inspectable in Wildcard\'s space in the left sidebar, with "‹ k / N ›" browsing across rolls and rewind support.',
+      'Wildcard starts with "automatic" off so a director never picks it on its own unless you turn it on. While a structured model call runs, the feed shows a clean "is writing" indicator instead of raw JSON, and pressing Stop aborts structured calls cleanly without keeping partial JSON.',
+    ],
+  },
+  {
     build: 95,
     date: '2026-11-30',
     changes: [
@@ -232,47 +248,6 @@ export const RELEASES: readonly Release[] = [
     changes: [
       'Every skill now keeps a contract: Conversation serves speaker@1.0 and System prompt serves instructions@1.0.',
       'Session types pick their cast by contract instead of by skill: the "Cast skills" setting is now "Cast contracts" (Roleplay, Book room and Guided illustrations cast speakers, Image workflow casts illustrators). Any skill that can speak is cast wherever speakers are.',
-    ],
-  },
-  {
-    build: 65,
-    date: '2026-10-13',
-    changes: [
-      'The actor editor lists skills by name only; hover a skill to see its contracts ("Contracts: ...").',
-    ],
-  },
-  {
-    build: 64,
-    date: '2026-10-13',
-    changes: [
-      'New session type Guided illustrations: say what you want, a Prompt refiner turns it into a detailed image prompt, and an illustrator (like Ink) paints it on its own. Ask for changes and the refiner rewrites the prompt for the next picture. A ready-made Prompt refiner comes with it.',
-    ],
-  },
-  {
-    build: 63,
-    date: '2026-10-13',
-    changes: [
-      'Session types now decide who is in the cast. Each lists its cast skills: actors with one of them take turns, everyone else is support. An actor acts with the first cast skill it has, so an illustrator that can also talk paints in an image workflow and talks in a roleplay.',
-      'New session type Image workflow: describe what you want to see and an illustrator paints it. A ready-made Painter, which paints only when it is its turn, comes with it. Add a director to have it answer every prompt on its own.',
-      'Every session now has exactly one session type, chosen when you start it and kept for good. The new Open type (every panel, no suggestions) replaces Empty. Sessions from older versions without a type are deleted, and files without one are refused.',
-      'Saved setups are gone from the Library; session templates do the same job.',
-    ],
-  },
-  {
-    build: 62,
-    date: '2026-10-13',
-    changes: [
-      'The Manual now starts with what Virtuocity is: you and a cast of actors (language models, code, image models) working together, with roleplay and the book room as two session types among many. It then walks through getting started, the screen, making actors and session types, turns, and saving.',
-    ],
-  },
-  {
-    build: 61,
-    date: '2026-10-13',
-    changes: [
-      'Session types: Roleplay and Book room are now actors in your Library with the new Session type skill. New session lists them, and the one you pick joins the session and decides which panels it shows and which roles its guide suggests.',
-      'Make your own session type in the actor editor: copy Roleplay and change its roles (what each must be able to do, picked from the installed contracts) and its panels. A roleplay with dice, without a director or with only players is just another session type.',
-      'Actors without a personality (support actors) now have a short description, shown in lists such as New session.',
-      'Ready-made actors from newer versions are offered in your Library once, without bringing back the ones you deleted.',
     ],
   },
   ...MIDDLE_RELEASES,

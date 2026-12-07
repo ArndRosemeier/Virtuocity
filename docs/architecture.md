@@ -7,38 +7,40 @@ product is, and why that shapes every change, is in [vision.md](vision.md).
 
 ## Packages
 
-| Package                               | Role                                                                                   |
-| ------------------------------------- | -------------------------------------------------------------------------------------- |
-| `@virtuocity/core`                    | Concepts and extension points. No UI, no network, no other packages.                   |
-| `@virtuocity/contract-dice`           | `dice-roller@1` contract.                                                              |
-| `@virtuocity/contract-critique`       | `critic@1` and `reviewer@1` (extends `critic@1`) contracts.                            |
-| `@virtuocity/openai-api`              | `ModelProvider`s for OpenRouter and OpenAI (same chat API).                            |
-| `@virtuocity/anthropic`               | `ModelProvider` for Anthropic's Messages API (Claude).                                 |
-| `@virtuocity/contract-speaker`        | `speaker@1.0` contract: says the actor's part in the session.                          |
-| `@virtuocity/skill-conversation`      | Conversation skill: implements `speaker@1.0` with a text model.                        |
-| `@virtuocity/skill-dice`              | Code-only skill implementing `dice-roller@1`.                                          |
-| `@virtuocity/skill-reviewer`          | LLM skill implementing `reviewer@1` (and so `critic@1`).                               |
-| `@virtuocity/contract-writing`        | `writer@1` contract.                                                                   |
-| `@virtuocity/skill-writer`            | LLM skill implementing `writer@1`.                                                     |
-| `@virtuocity/contract-visual`         | `illustrator@1` and `picture-source@1.0` contracts.                                    |
-| `@virtuocity/skill-illustrator`       | Image-model skill implementing `illustrator@1`; illustrates turns.                     |
-| `@virtuocity/skill-gallery`           | Gallery: every picture in a space; serves `picture-source@1.0` (the current picture).  |
-| `@virtuocity/contract-facts`          | `fact-gatherer@1.0` contract: the facts a session has established.                     |
-| `@virtuocity/skill-fact-gatherer`     | LLM skill implementing `fact-gatherer@1.0`; shows facts in its space.                  |
-| `@virtuocity/contract-refiner`        | `refiner@1.0` contract: refines a draft (the input box) and returns the new draft.     |
-| `@virtuocity/skill-refiner`           | LLM skill implementing `refiner@1.0`: command + draft, optionally the session.         |
-| `@virtuocity/contract-analytics`      | `session-analytics@1.0` contract and the `session-outline` output kind.                |
-| `@virtuocity/skill-session-analytics` | Code skill implementing `session-analytics@1.0`: an outline of the posts in its space. |
-| `@virtuocity/book-room`               | Walking skeleton: `manuscript` document and `book-pipeline` flow.                      |
-| `@virtuocity/contract-director`       | `director@1.0` contract: picks who takes the next turn.                                |
-| `@virtuocity/skill-session-type`      | "Session type": cast contracts, roles, panels in the actor's settings; the Open type.  |
-| `@virtuocity/skill-director`          | Code and decision-model skills implementing `director@1.0`.                            |
-| `@virtuocity/turn-taking`             | `turn-taking` flow: pass (the director picks) or choose who speaks.                    |
-| `@virtuocity/roleplay`                | Roleplay session type and its starter actors (narrator, players...).                   |
-| `@virtuocity/image-workflow`          | Image workflow and Guided illustrations session types, Painter, Prompt refiner.        |
-| `@virtuocity/contract-automation`     | `automation@1.0` contract: runs an automation and returns one message.                 |
-| `@virtuocity/skill-automation`        | Automation skill: a tiny script language of model calls implementing `automation@1.0`. |
-| `@virtuocity/app`                     | Vite + React web app. Decides which modules are installed.                             |
+| Package                               | Role                                                                                    |
+| ------------------------------------- | --------------------------------------------------------------------------------------- |
+| `@virtuocity/core`                    | Concepts and extension points. No UI, no network, no other packages.                    |
+| `@virtuocity/contract-dice`           | `dice-roller@1` contract.                                                               |
+| `@virtuocity/contract-critique`       | `critic@1` and `reviewer@1` (extends `critic@1`) contracts.                             |
+| `@virtuocity/openai-api`              | `ModelProvider`s for OpenRouter and OpenAI (same chat API).                             |
+| `@virtuocity/anthropic`               | `ModelProvider` for Anthropic's Messages API (Claude).                                  |
+| `@virtuocity/contract-speaker`        | `speaker@1.0` contract: says the actor's part in the session.                           |
+| `@virtuocity/skill-conversation`      | Conversation skill: implements `speaker@1.0` with a text model.                         |
+| `@virtuocity/skill-dice`              | Code-only skill implementing `dice-roller@1`.                                           |
+| `@virtuocity/skill-reviewer`          | LLM skill implementing `reviewer@1` (and so `critic@1`).                                |
+| `@virtuocity/contract-writing`        | `writer@1` contract.                                                                    |
+| `@virtuocity/skill-writer`            | LLM skill implementing `writer@1`.                                                      |
+| `@virtuocity/contract-visual`         | `illustrator@1` and `picture-source@1.0` contracts.                                     |
+| `@virtuocity/skill-illustrator`       | Image-model skill implementing `illustrator@1`; illustrates turns.                      |
+| `@virtuocity/skill-gallery`           | Gallery: every picture in a space; serves `picture-source@1.0` (the current picture).   |
+| `@virtuocity/contract-facts`          | `fact-gatherer@1.0` contract: the facts a session has established.                      |
+| `@virtuocity/skill-fact-gatherer`     | LLM skill implementing `fact-gatherer@1.0`; shows facts in its space.                   |
+| `@virtuocity/contract-refiner`        | `refiner@1.0` contract: refines a draft (the input box) and returns the new draft.      |
+| `@virtuocity/skill-refiner`           | LLM skill implementing `refiner@1.0`: command + draft, optionally the session.          |
+| `@virtuocity/contract-analytics`      | `session-analytics@1.0` contract and the `session-outline` output kind.                 |
+| `@virtuocity/skill-session-analytics` | Code skill implementing `session-analytics@1.0`: an outline of the posts in its space.  |
+| `@virtuocity/book-room`               | Walking skeleton: `manuscript` document and `book-pipeline` flow.                       |
+| `@virtuocity/contract-director`       | `director@1.0` contract: picks who takes the next turn.                                 |
+| `@virtuocity/skill-session-type`      | "Session type": cast contracts, roles, panels in the actor's settings; the Open type.   |
+| `@virtuocity/skill-director`          | Code and decision-model skills implementing `director@1.0`.                             |
+| `@virtuocity/turn-taking`             | `turn-taking` flow: pass (the director picks) or choose who speaks.                     |
+| `@virtuocity/roleplay`                | Roleplay session type and its starter actors (narrator, players...).                    |
+| `@virtuocity/image-workflow`          | Image workflow and Guided illustrations session types, Painter, Prompt refiner.         |
+| `@virtuocity/contract-automation`     | `automation@1.0` contract: runs an automation and returns one message.                  |
+| `@virtuocity/skill-automation`        | Automation skill: a tiny script language of model calls implementing `automation@1.0`.  |
+| `@virtuocity/contract-wildcard`       | `wildcard@1.0` contract and the `wildcard-options` output kind.                         |
+| `@virtuocity/skill-wildcard`          | Wildcard skill: brainstorms distinct options, picks one at random, logs rolls in space. |
+| `@virtuocity/app`                     | Vite + React web app. Decides which modules are installed.                              |
 
 New skills, session types and providers are new packages under `packages/`. New
 contracts are `contract-*` packages.
@@ -484,18 +486,32 @@ it directs. The Roleplay session type lists a director as an optional role, and 
 with its session type) and its cast has joined, never when a saved session loads
 (`isStarting` tells whether that cast is still joining). `firstStep` (core)
 fires right before the session's first step, while it is still empty: before
-the first post, turn or flow run (`beginIfEmpty`), and again if the session is
-rewound to empty. What its listeners post does not fire it again, and if one
-fails the step does not happen.
+the first post, turn or flow run (`SessionRuntime.begin` / `beginIfEmpty`), and
+again if the session is rewound to empty. Opening calls run under their own
+abort controller (`session.opening`), so pressing Stop cancels an in-flight
+opening model call cleanly without keeping partial text. What its listeners post
+does not fire `firstStep` again, and if one fails the step does not happen.
 `contract-premise` defines `premise@2.0`, which returns messages of any
 kind, so a premise may be text, a picture or sound. `skill-premise` listens for
-`firstStep`, invokes the premise contract on its own actor and posts the result
-as the opening. Nothing is stored before then, so a premise is always the one
-its actor has when the session begins, also in a session made from a template. One implementation ships, "Premise": a text
-written in the actor's settings (Transform by AI turns a few words into one).
-It replaced "Premise (from a prompt)", whose prompt becomes the text. With
-"shown" off, the premise is posted hidden from the people in the session, so
-only AI actors (the narrator) know the setup.
+`firstStep`, evaluates its template and posts the result (with any model call
+stats attached) as the opening. Nothing is stored before then, so a premise is
+always the one its actor has when the session begins, also in a session made
+from a template. One implementation ships, "Premise" (`backing: 'hybrid'`,
+`modalities: ['text']`, optional model override): a text written in the actor's
+settings (Transform by AI turns a few words into one) with an extensible
+`{{COMMAND "arg1", "arg2"}}` placeholder registry (`placeholders.ts`, validated
+at save time via `checkSettings` and at runtime with no silent fallbacks).
+Built-in commands are `SELECT_ONE_FROM` (uniform pick from a delimited list) and
+`SELECT_ONE_FROM_REQUEST` (pure text call via `ModelRequest.withoutInstructions`,
+which strips standing instructions in `SessionRuntime.#instructed`, requiring at
+least two options separated by the exact delimiter). It replaced "Premise (from
+a prompt)", whose prompt becomes the text. With "shown" off, the premise is
+posted hidden from the people in the session, so only AI actors (the narrator)
+know the setup. Retrying a visible opening message rewinds to empty and re-runs
+`session.begin()`, while retrying the first visible AI reply after a hidden
+opening rewinds to before the hidden opening so `firstStep` rolls fresh;
+`messageVersions` and `showVersion` accept a `perspective` so version stepping
+walks across hidden opening ops and restores each branch's matching premise.
 
 ## Automation
 
@@ -516,6 +532,10 @@ uses it so a broken script is refused when the actor is saved. Like an
 illustrator, it runs when a person asks; with `automatic` on it also runs in
 the background after every `every` messages from others. It calls the actor's
 text model, so the model can be overridden per actor.
+
+## Wildcard
+
+`contract-wildcard` defines `wildcard@1.0`: `roll` brainstorms several distinct candidate options (`angle` and `reply`), picks one at random, and returns `{ options, chosen, parts }`. It also defines the `wildcard-options` output kind (`wildcardOptionsContent`), carrying the structured roll alongside a readable plain-text fallback. `skill-wildcard` ships "Wildcard" (`createWildcardSkill(random)` with injectable RNG), which implements `wildcard@1.0`, `speaker@1.0`, and `space@1.2` (`fill`, `browse`, `discard`) with both `takeTurn` and `onRequest`. It builds a content-neutral prompt from `sessionText`, `fitNewest`, and `ctx.context(...)`, calls `completeStructured`, records every roll in `wildcardLogDoc` (so rolls rewind and branch with the `OpLog`), and posts only the chosen reply into the transcript. Its `automatic` setting defaults to `false` (`waitsToBeAsked`), so directors only pick it when switched on. Its space shows the selected roll (latest by default) and exposes `items` + `current` once at least two rolls exist so `SpaceBrowse` shows the `‹ k / N ›` stepper. A ready-made `Wildcard` starter actor (`needs: [wildcardContract]`) is registered via `host.starters`, and `wildcardModule` is registered after `conversationModule` so existing `speaks: true` starters keep picking `conversation`.
 
 ## Spaces
 

@@ -8,12 +8,14 @@ import {
   sessionFiguresSchema,
   sessionOutlineSchema,
 } from '@virtuocity/contract-analytics';
+import { WILDCARD_OPTIONS_KIND, wildcardRollSchema } from '@virtuocity/contract-wildcard';
 import type { RichText } from '@virtuocity/skill-roleplay-view';
 import { RICH_TEXT } from '@virtuocity/skill-roleplay-view';
 import { ChatViewPart } from './ChatView';
 import { RichTextView } from './RichText';
 import { SessionFiguresView } from './SessionFigures';
 import { SessionOutlineView } from './SessionOutline';
+import { WildcardOptionsView } from './WildcardOptions';
 import { AudioPart, ImagePart } from './media';
 import type { AppModule } from './types';
 
@@ -74,6 +76,13 @@ export const defaultRenderersModule: AppModule = {
       render: (part) => {
         const figures = sessionFiguresSchema.safeParse(part.data);
         return figures.success ? <SessionFiguresView figures={figures.data} /> : null;
+      },
+    });
+    host.renderers.register({
+      id: WILDCARD_OPTIONS_KIND,
+      render: (part) => {
+        const roll = wildcardRollSchema.safeParse(part.data);
+        return roll.success ? <WildcardOptionsView roll={roll.data} /> : null;
       },
     });
   },
