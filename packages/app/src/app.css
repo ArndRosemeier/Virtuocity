@@ -1315,3 +1315,68 @@
   margin: 0;
   font-variant-numeric: tabular-nums;
 }
+
+/* Wildcard roll options: numbered angles + replies, highlighting the randomly picked one. */
+.wildcard-options {
+  display: grid;
+  gap: var(--space-2);
+}
+.wildcard-options__summary {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.wildcard-options__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wildcard-options__item {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.wildcard-options__item[data-chosen='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.wildcard-options__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.wildcard-options__num {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-faint);
+}
+.wildcard-options__angle {
+  font-size: var(--text-sm);
+  color: var(--text);
+}
+.wildcard-options__badge {
+  margin-left: auto;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.wildcard-options__reply {
+  margin: 0;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+}
+.wildcard-options__item[data-chosen='true'] .wildcard-options__reply {
+  color: var(--text);
+}

@@ -1,7 +1,48 @@
 import type { Release } from './changelog-earlier';
 
-/** Builds 34 to 60, newest first; kept apart so the changelog stays short. */
+/** Builds 34 to 65, newest first; kept apart so the changelog stays short. */
 export const MIDDLE_RELEASES: readonly Release[] = [
+  {
+    build: 65,
+    date: '2026-10-13',
+    changes: [
+      'The actor editor lists skills by name only; hover a skill to see its contracts ("Contracts: ...").',
+    ],
+  },
+  {
+    build: 64,
+    date: '2026-10-13',
+    changes: [
+      'New session type Guided illustrations: say what you want, a Prompt refiner turns it into a detailed image prompt, and an illustrator (like Ink) paints it on its own. Ask for changes and the refiner rewrites the prompt for the next picture. A ready-made Prompt refiner comes with it.',
+    ],
+  },
+  {
+    build: 63,
+    date: '2026-10-13',
+    changes: [
+      'Session types now decide who is in the cast. Each lists its cast skills: actors with one of them take turns, everyone else is support. An actor acts with the first cast skill it has, so an illustrator that can also talk paints in an image workflow and talks in a roleplay.',
+      'New session type Image workflow: describe what you want to see and an illustrator paints it. A ready-made Painter, which paints only when it is its turn, comes with it. Add a director to have it answer every prompt on its own.',
+      'Every session now has exactly one session type, chosen when you start it and kept for good. The new Open type (every panel, no suggestions) replaces Empty. Sessions from older versions without a type are deleted, and files without one are refused.',
+      'Saved setups are gone from the Library; session templates do the same job.',
+    ],
+  },
+  {
+    build: 62,
+    date: '2026-10-13',
+    changes: [
+      'The Manual now starts with what Virtuocity is: you and a cast of actors (language models, code, image models) working together, with roleplay and the book room as two session types among many. It then walks through getting started, the screen, making actors and session types, turns, and saving.',
+    ],
+  },
+  {
+    build: 61,
+    date: '2026-10-13',
+    changes: [
+      'Session types: Roleplay and Book room are now actors in your Library with the new Session type skill. New session lists them, and the one you pick joins the session and decides which panels it shows and which roles its guide suggests.',
+      'Make your own session type in the actor editor: copy Roleplay and change its roles (what each must be able to do, picked from the installed contracts) and its panels. A roleplay with dice, without a director or with only players is just another session type.',
+      'Actors without a personality (support actors) now have a short description, shown in lists such as New session.',
+      'Ready-made actors from newer versions are offered in your Library once, without bringing back the ones you deleted.',
+    ],
+  },
   {
     build: 60,
     date: '2026-10-13',

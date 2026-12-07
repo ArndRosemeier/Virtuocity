@@ -1,6 +1,7 @@
 import type { Operation, OpLog } from './oplog';
 import type { SessionRuntime } from './runtime';
-import { MAIN_TRANSCRIPT, findPostingOperation } from './transcript';
+import { findPostingOperation, isTranscriptAppend } from './transcript';
+import { canSee } from './workspace';
 
 /** The versions a retried message has: one per answer its author gave in that place. */
 export interface MessageVersions {
@@ -10,9 +11,6 @@ export interface MessageVersions {
   /** For each version, the head to move to: the newest end of what followed it. */
   readonly heads: readonly string[];
 }
-
-const isAppend = (op: Operation) =>
-  op.docId === MAIN_TRANSCRIPT && (op.payload as { type?: unknown }).type === 'append';
 
 /** The log as a tree that is cheap to walk: children by parent, each branch's newest end. */
 function treeOf(log: OpLog) {
@@ -36,10 +34,14 @@ function treeOf(log: OpLog) {
 /**
  * The versions of a message, when it has more than one. Retrying keeps the old
  * answer as a branch; the branches that start right after the message before it
- * are its versions, and each one carries everything that followed it. A message
- * that is not on the current path (e.g. a view not yet redrawn) has none.
+ * (visible to `perspective`, if given) are its versions, and each one carries
+ * everything that followed it. A message not on the current path has none.
  */
-export function messageVersions(log: OpLog, messageId: string): MessageVersions | undefined {
+export function messageVersions(
+  log: OpLog,
+  messageId: string,
+  perspective?: string,
+): MessageVersions | undefined {
   const tree = treeOf(log);
   const path = log.path();
   const posting = findPostingOperation(log, messageId);
@@ -53,7 +55,7 @@ export function messageVersions(log: OpLog, messageId: string): MessageVersions 
       const heads = sorted.map((s) => tree.newestEnd(s).id);
       return { index: sorted.indexOf(start), count: sorted.length, heads };
     }
-    if (!parent || isAppend(parent)) return undefined;
+    if (!parent || (isTranscriptAppend(parent) && canSee(parent, perspective))) return undefined;
   }
   return undefined;
 }
@@ -63,8 +65,9 @@ export async function showVersion(
   session: SessionRuntime,
   messageId: string,
   index: number,
+  perspective?: string,
 ): Promise<void> {
-  const head = messageVersions(session.workspace.log, messageId)?.heads[index];
+  const head = messageVersions(session.workspace.log, messageId, perspective)?.heads[index];
   if (head === undefined) throw new Error('That version of the message does not exist.');
   await session.workspace.switchTo(head);
 }

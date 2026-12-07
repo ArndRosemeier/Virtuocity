@@ -19,6 +19,7 @@ export interface FlowHost {
   readonly invoke: InvokeAction;
   transcript(): readonly Message[];
   runTurn(actorId: string): Promise<void>;
+  begin?(): Promise<boolean>;
   cast(): readonly Actor[];
   waitsToBeAsked(actorId: string): boolean;
   implementationFor(actorId: string, contract: Contract): Implementation | undefined;
@@ -56,7 +57,8 @@ export class FlowRunner {
     const flow = this.flows(flowId);
     const parsed = flow.input.safeParse(input);
     if (!parsed.success) throw new Error(`Invalid input for ${flowId}: ${parsed.error.message}`);
-    await beginIfEmpty(this.host);
+    const ready = this.host.begin ? await this.host.begin() : (await beginIfEmpty(this.host), true);
+    if (!ready) return { outcome: 'interrupted', steps: 0 };
     const controller = new AbortController();
     this.#controller = controller;
     this.#running = flowId;

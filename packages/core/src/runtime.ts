@@ -2,35 +2,36 @@ import type { Actor } from './actor';
 import { resolveImplementation } from './adapter';
 import type { AssetStore, StoredAsset } from './assets';
 import { createAssetStore } from './assets';
-import type { CallMeta } from './calls';
 import { CallLog, anySignal } from './calls';
 import { CAST, castActors, castDoc, joinOp } from './cast';
 import type { Contract } from './contract';
 import { createSkillContext } from './contexts';
-import type { DecisionRequest, DecisionResult } from './decisions';
-import { DECISIONS_MODALITY } from './decisions';
-import { decisionCall } from './decision-call';
+import type { DecisionRequest } from './decisions';
 import { EventBus } from './events';
 import { FlowRunner } from './flow-runner';
 import type { VEvent } from './events';
 import { HumanTaskQueue } from './human-tasks';
-import { instructionsContract, standingInstructions, withInstructions } from './instructions';
 import { JobQueue } from './jobs';
-import { withPictureUrls } from './pictures';
 import type { Implementation } from './implementation';
 import { ContractError, invokeAction } from './implementation';
 import type { DescribedType } from './session-type';
 import { sessionTypeContract, sessionTypeDescribed } from './session-type';
+import { SessionCaller } from './session-caller';
 import { SessionCast } from './session-cast';
-import { actorJoined, actorLeft, messagePosted, turnEnded, turnStarted } from './session-events';
-import { beginIfEmpty } from './session-events';
+import {
+  actorJoined,
+  actorLeft,
+  beginIfEmpty,
+  firstStep,
+  messagePosted,
+  turnEnded,
+  turnStarted,
+} from './session-events';
 import type { ModelOverrides } from './models';
-import { parseModelRef, resolveModel, resolveModelSelection } from './models';
 import type { ModuleHost } from './module';
 import type { Content } from './output';
 import type { CompletionRequest, CompletionResult, ModelRequest } from './provider';
 import type { Skill, SkillContext } from './skill';
-import { implementersOf } from './skill';
 import type { InvokeAction } from './skill-context';
 import { memoryStore } from './storage';
 import type { RewindOptions } from './oplog';
@@ -87,6 +88,9 @@ export class SessionRuntime {
   });
   /** Aborts the model calls of the turn being taken. */
   #turn: AbortController | undefined;
+  /** Aborts model calls made while `firstStep` listeners open the session. */
+  #opening: AbortController | undefined;
+  readonly #caller: SessionCaller;
 
   constructor(private readonly config: SessionConfig) {
     this.#newId = config.newId ?? (() => crypto.randomUUID());
@@ -99,12 +103,29 @@ export class SessionRuntime {
     this.jobs = new JobQueue({ bus, ...ids });
     this.assets = config.assets ?? createAssetStore(memoryStore<StoredAsset>());
     this.flows = new FlowRunner(this, (id) => config.host.flows.get(id));
+    this.#caller = new SessionCaller({
+      calls: this.calls,
+      assets: this.assets,
+      providers: (id) => config.host.providers.get(id),
+      modelDefaults: () => config.modelDefaults(),
+      actors: () => this.actors,
+      skills: () => config.host.skills.list(),
+      invoke: this.invoke,
+      stopSignal: () => anySignal(this.#opening?.signal, this.#turn?.signal, this.flows.signal),
+      keepOnStop: () => this.#speaking !== undefined,
+      recordStats: (stats) => this.#spent.push(stats),
+    });
     this.bus.on('*', (event) => this.#dispatch(event));
   }
 
   /** Id of the actor whose turn is running, if any. */
   get speaking(): string | undefined {
     return this.#speaking;
+  }
+
+  /** Whether `firstStep` listeners (such as a premise) are opening the session right now. */
+  get opening(): boolean {
+    return this.#opening !== undefined;
   }
 
   /** Everyone in the session at the head; included actors as the lookup has them now. */
@@ -144,7 +165,7 @@ export class SessionRuntime {
     stats?: readonly CallStats[],
     options: ChangeOptions = {},
   ): Promise<Message> {
-    await beginIfEmpty(this);
+    if (!(await this.begin())) throw new Error('Stopped while opening the session.');
     const message: Message = {
       id: this.#newId(),
       actorId,
@@ -231,6 +252,29 @@ export class SessionRuntime {
     return this.#cast.waitsToBeAsked(this.#actor(actorId));
   }
 
+  /** Actors that open a session on `firstStep` (e.g. a premise). */
+  openers(): Actor[] {
+    return this.actors.filter((a) =>
+      this.#skills(a).some((s) => s.listensTo?.includes(firstStep.type)),
+    );
+  }
+
+  /** Runs `firstStep` listeners while empty; returns false if stopped by `stop()`. */
+  async begin(): Promise<boolean> {
+    if (this.transcript().length > 0 || this.#opening) return true;
+    const opening = new AbortController();
+    this.#opening = opening;
+    try {
+      await beginIfEmpty(this);
+      return !opening.signal.aborted;
+    } catch (error) {
+      if (opening.signal.aborted) return false;
+      throw error;
+    } finally {
+      this.#opening = undefined;
+    }
+  }
+
   /**
    * Lets one specific actor take a turn, or act on request when it is askable.
    * A turn ended with `stop` ends quietly, posting nothing more.
@@ -240,7 +284,7 @@ export class SessionRuntime {
     const skill = actor && this.#cast.actingSkill(actor);
     const act = skill?.takeTurn ?? skill?.onRequest;
     if (!actor || !skill || !act) throw new Error(`"${actorId}" cannot take a turn`);
-    await beginIfEmpty(this);
+    if (!(await this.begin())) return;
     const turn = new AbortController();
     this.#turn = turn;
     this.#speaking = actorId;
@@ -256,8 +300,9 @@ export class SessionRuntime {
     }
   }
 
-  /** Stops whatever an AI is generating: the current turn's model calls and the running flow. */
+  /** Stops whatever an AI is generating: opening calls, the current turn, and the running flow. */
   async stop(): Promise<void> {
+    this.#opening?.abort();
     this.#turn?.abort();
     await this.flows.interrupt();
   }
@@ -305,86 +350,22 @@ export class SessionRuntime {
     return actor;
   }
 
-  #context(actor: Actor, skill: Skill): SkillContext {
-    const complete = (request: ModelRequest) => this.#complete(actor, skill, request);
-    const decide = (request: Omit<DecisionRequest, 'model'>) => this.#decide(actor, skill, request);
-    const skills = this.#skills(actor);
-    const contributors = this.config.host.contextContributors.list();
-    return createSkillContext(this, actor, skill, { complete, decide, skills, contributors });
-  }
-
-  /** Runs one model call for a skill: picks the model, traces the call, records its cost. */
-  async #complete(actor: Actor, skill: Skill, request: ModelRequest): Promise<CompletionResult> {
-    const selection = resolveModelSelection(request.modality, this.#models(actor, skill));
-    const keepOnStop = this.#stopSignal();
-    return this.#call(
-      { actorId: actor.id, skillId: skill.id, ...(keepOnStop ? { keepOnStop } : {}) },
-      { ...request, ...selection, messages: await this.#instructed(actor, skill, request) },
-    );
-  }
-
-  /** The model choices that apply to a skill's calls, from the defaults to the skill's own. */
-  #models(actor: Actor, skill: Skill) {
-    return { defaults: this.config.modelDefaults(), actor: actor.models, skill: skill.models };
-  }
-
-  /** Runs one decision call for a skill, traced and counted like any model call. */
-  async #decide(
-    actor: Actor,
-    skill: Skill,
-    request: Omit<DecisionRequest, 'model'>,
-  ): Promise<DecisionResult> {
-    const model = resolveModel(DECISIONS_MODALITY.id, this.#models(actor, skill));
-    const providers = (id: string) => this.config.host.providers.get(id);
-    const call = decisionCall(model, request, providers);
-    await this.#call({ actorId: actor.id, skillId: skill.id }, call.traced, call.run);
-    return call.result();
-  }
-
   /**
    * A model call made for the person rather than for an actor, e.g. rewriting a
    * text field. It uses the default model for the modality, with no standing
    * instructions, and is traced and counted like any other call.
    */
-  assist(request: ModelRequest, purpose: string): Promise<CompletionResult> {
-    const selection = resolveModelSelection(request.modality, {
-      defaults: this.config.modelDefaults(),
-    });
-    return this.#call({ actorId: 'user', skillId: purpose }, { ...request, ...selection });
+  assist(request: Omit<CompletionRequest, 'model'>, purpose: string): Promise<CompletionResult> {
+    return this.#caller.assist(request, purpose);
   }
 
-  async #call(
-    meta: CallMeta,
-    request: CompletionRequest,
-    run = (r: CompletionRequest) => this.#run(r),
-  ): Promise<CompletionResult> {
-    const signal = anySignal(request.signal, this.#stopSignal());
-    const full = { ...request, ...(signal ? { signal } : {}) };
-    const result = await this.calls.track(meta, full, run);
-    this.#spent.push(result.stats);
-    return result;
-  }
-
-  /** Fires when a person presses Stop: it ends the current turn and the running flow. */
-  #stopSignal(): AbortSignal | undefined {
-    return anySignal(this.#turn?.signal, this.flows.signal);
-  }
-
-  /** Hands a call to the provider its model reference names, with the provider's own model id. */
-  async #run(request: CompletionRequest): Promise<CompletionResult> {
-    const { provider, model } = parseModelRef(request.model);
-    const messages = await withPictureUrls(request.messages, this.assets);
-    return this.config.host.providers.get(provider).complete({ ...request, messages, model });
-  }
-
-  /** A text call's messages with every standing instruction added; other modalities are left alone. */
-  async #instructed(actor: Actor, skill: Skill, request: ModelRequest) {
-    const source = implementersOf([skill], instructionsContract).length > 0;
-    if (request.modality !== 'text' || source) return request.messages;
-    const ask = (id: string) =>
-      this.invoke(id, instructionsContract, 'instructions', { actorId: actor.id });
-    const skills = this.config.host.skills.list();
-    return withInstructions(request.messages, await standingInstructions(this.actors, skills, ask));
+  #context(actor: Actor, skill: Skill): SkillContext {
+    const complete = (request: ModelRequest) => this.#caller.complete(actor, skill, request);
+    const decide = (request: Omit<DecisionRequest, 'model'>) =>
+      this.#caller.decide(actor, skill, request);
+    const skills = this.#skills(actor);
+    const contributors = this.config.host.contextContributors.list();
+    return createSkillContext(this, actor, skill, { complete, decide, skills, contributors });
   }
 
   /** Delivers events to every skill of every actor that listens for them. */

@@ -79,12 +79,19 @@ function StopButton({ session }: Pick<PanelProps, 'session'>) {
   );
 }
 
-/** What the speaking actor is writing right now, as it streams in, with a way to stop it. */
-function Live({ host, session, actorId, name }: PanelProps & { actorId: string; name: string }) {
+/** What the active actor is writing right now, with a way to stop it. */
+function Live({
+  host,
+  session,
+  actorId,
+  name,
+  stream = true,
+}: PanelProps & { actorId: string; name: string; stream?: boolean }) {
   const tip = useActorTips()(actorId);
   const call = session.calls.running(actorId).at(-1);
+  const structured = call?.request.responseSchema !== undefined;
   const text = call?.text.trim() ?? '';
-  if (!call || !text) {
+  if (!stream || !call || structured || !text) {
     return (
       <div className="typing">
         <Avatar name={name} title={tip} />
@@ -157,16 +164,16 @@ function StoryView({ host, session }: PanelProps) {
 }
 
 function useMessageActionsFor(session: SessionRuntime): MessageActions {
-  const busy = session.speaking !== undefined;
+  const busy = session.speaking !== undefined || session.opening;
   return useMemo(
     () => ({
       canRetry: (id) => retryable(session, id) !== undefined,
       retry: (id) => runSafely(() => retryMessage(session, id)),
       versions: (id) => {
-        const found = messageVersions(session.workspace.log, id);
+        const found = messageVersions(session.workspace.log, id, USER_ID);
         return found && { index: found.index, count: found.count };
       },
-      showVersion: (id, index) => runSafely(() => showVersion(session, id, index)),
+      showVersion: (id, index) => runSafely(() => showVersion(session, id, index, USER_ID)),
       editableText: (id) => {
         const message = session.transcript(USER_ID).find((m) => m.id === id);
         return message?.kind === 'text' ? message.text : undefined;
@@ -186,22 +193,30 @@ export function Feed({ host, session }: PanelProps) {
   const known = everyone(session);
   const nameOf = (id: string) => actorName(known, id);
   const speaking = session.speaking;
+  const opening = session.opening ? session.calls.running().at(-1)?.actorId : undefined;
+  const active = speaking ?? opening;
   const actions = useMessageActionsFor(session);
 
-  // A new message or a new speaker brings the end into view; growth after that stays pinned.
-  useEffect(pin, [pin, messages.length, speaking]);
+  // A new message or a new active actor brings the end into view; growth after that stays pinned.
+  useEffect(pin, [pin, messages.length, active]);
 
   return (
     <main className="feed" ref={scroller}>
       <div className="feed__inner" ref={content}>
-        {messages.length === 0 && !speaking && <Welcome host={host} session={session} />}
+        {messages.length === 0 && !active && <Welcome host={host} session={session} />}
         {messages.length > 0 && (
           <MessageActionsContext.Provider value={actions}>
             <StoryView host={host} session={session} />
           </MessageActionsContext.Provider>
         )}
-        {speaking && (
-          <Live host={host} session={session} actorId={speaking} name={nameOf(speaking)} />
+        {active && (
+          <Live
+            host={host}
+            session={session}
+            actorId={active}
+            name={nameOf(active)}
+            stream={speaking !== undefined}
+          />
         )}
       </div>
     </main>

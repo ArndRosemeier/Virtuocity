@@ -23,6 +23,7 @@ import { directorModule } from '@virtuocity/skill-director';
 import { sessionTypeModule } from '@virtuocity/skill-session-type';
 import { turnTakingModule } from '@virtuocity/turn-taking';
 import { writerModule } from '@virtuocity/skill-writer';
+import { wildcardModule } from '@virtuocity/skill-wildcard';
 import { tabletopModule as tabletopSkillsModule } from '@virtuocity/skill-tabletop';
 import { tabletopModule } from '@virtuocity/tabletop';
 import { bookPanelModule } from './BookPanel';
@@ -65,6 +66,7 @@ export function createHost(): AppHost {
     openAIModule(keyOf('openai')) as AppModule,
     anthropicModule(keyOf('anthropic')) as AppModule,
     conversationModule as AppModule,
+    wildcardModule as AppModule,
     diceModule as AppModule,
     reviewerModule as AppModule,
     directorModule as AppModule,

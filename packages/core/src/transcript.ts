@@ -89,9 +89,12 @@ export const transcriptDoc = defineDocType<Transcript, TranscriptOp>({
 /** The document id of a session's main transcript. */
 export const MAIN_TRANSCRIPT = 'transcript';
 
+/** Whether an operation appends a message to the main transcript. */
+export const isTranscriptAppend = (op: Operation): boolean =>
+  op.docId === MAIN_TRANSCRIPT && (op.payload as { type?: unknown }).type === 'append';
+
 const isAppendOf = (op: Operation, messageId: string) =>
-  op.docId === MAIN_TRANSCRIPT &&
-  (op.payload as TranscriptOp).type === 'append' &&
+  isTranscriptAppend(op) &&
   (op.payload as Extract<TranscriptOp, { type: 'append' }>).message.id === messageId;
 
 /** The operation on the current path that posted a message, if it is on the path. */
