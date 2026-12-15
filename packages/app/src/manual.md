@@ -153,4 +153,6 @@ The session holds what happened in it: messages, pictures, summaries, facts. You
 
 Everything is kept in this browser automatically. Settings › Save & load saves everything to one file (without your API keys) or replaces everything with such a file. A single session can be saved to a file from the header.
 
+If the browser's own storage for Virtuocity gets damaged (Chrome then reports "Internal error opening backing store"), nothing can be read or loaded until you clear this site's data in the browser (site settings › Delete data). That also removes your API keys. Then reload and use Load all with your latest backup file.
+
 To see exactly what went to a model and what came back, Settings › Connection › Show prompt log lists the last 5 model calls of this tab, raw. It is always on, forgets everything on reload and never shows your keys.

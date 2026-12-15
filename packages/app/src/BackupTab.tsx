@@ -4,7 +4,8 @@ import { loadAll, readBackup, saveAll } from './backup';
 import type { AppState, Backup } from './backup';
 import { openFile, saveFile } from './files';
 import { readAllSettings, replaceAllSettings } from './settings';
-import { indexedDbStore } from './storage';
+import { indexedDbStore, resetStorage } from './storage';
+import { failureMessage } from './storageFailure';
 
 const ZIP_FILE = { description: 'Virtuocity backup', accept: { 'application/zip': ['.zip'] } };
 
@@ -19,7 +20,7 @@ function appState(): AppState {
 
 const fileName = () => `virtuocity-backup-${new Date().toISOString().slice(0, 10)}.zip`;
 
-const fail = (error: unknown) => alert(`Something went wrong: ${String(error)}`);
+const fail = (error: unknown) => alert(failureMessage(error));
 
 /** Saves everything to one zip file, or replaces everything with one. */
 export function BackupTab() {
@@ -37,8 +38,10 @@ export function BackupTab() {
       })
       .catch(fail);
 
+  // Replacing everything starts from a fresh database, so a damaged one cannot get in the way.
   const replace = (backup: Backup) =>
-    void loadAll(appState(), backup)
+    void resetStorage()
+      .then(() => loadAll(appState(), backup))
       .then(() => location.reload())
       .catch(fail);
 

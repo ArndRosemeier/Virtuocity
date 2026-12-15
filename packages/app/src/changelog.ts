@@ -10,6 +10,14 @@ export type { Release } from './changelog-earlier';
  */
 export const RELEASES: readonly Release[] = [
   {
+    build: 98,
+    date: '2026-12-15',
+    changes: [
+      'Load all now starts from fresh storage: it deletes the old database before writing the backup, so leftover or damaged data can no longer get in the way.',
+      'When the browser cannot open its storage for Virtuocity at all (Chrome: "Internal error opening backing store"), saving and loading now explain how to fix it (clear this site\'s data, then Load all again) instead of showing only the raw error. A failed attempt to open storage is also no longer remembered, so trying again really tries again.',
+    ],
+  },
+  {
     build: 97,
     date: '2026-12-07',
     changes: [
